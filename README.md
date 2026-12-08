@@ -2,6 +2,8 @@
 
 QGIS Fieldbook is a static learning website for beginners learning QGIS. It provides browser-readable books, downloadable DOCX and EPUB editions, sample GeoPackage data, and PowerPoint slide guides covering QGIS setup and common mapping workflows.
 
+Downloadable DOCX, EPUB, and PowerPoint files are published as [GitHub Release assets](https://github.com/vibhuk23/QGIS-host/releases/latest). Git LFS copies are kept in the repository for source and preview generation.
+
 ## Available learning resources
 
 - **QGIS Guide Book for Beginners**: a complete workflow from basemaps and vector layers to points, lines, polygons, and maps of India and Punjab.
@@ -23,9 +25,9 @@ Then visit `http://localhost:8000`.
 
 ```text
 index.html                  Main QGIS Fieldbook website
-downloads/                  DOCX and EPUB book downloads
+downloads/                  Git LFS copies of the DOCX and EPUB books
 previews/                   Browser-readable generated book pages and images
-qgis/                       Source DOCX files and numbered PowerPoint guides
+qgis/                       Source DOCX files and numbered PowerPoint guides (Git LFS)
 tools/                      Python tools used to generate browser previews
 QGIS.gpkg                   Example GeoPackage data
 final.gpkg                  Final sample GeoPackage data
