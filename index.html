@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122b27">
+  <meta name="description" content="A visual, step-by-step QGIS learning library by Vibhu Kumar, from your first map to points, lines, polygons, and Punjab district maps.">
+  <title>QGIS Fieldbook — Learn QGIS, one map at a time</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b302c;
+      --muted: #62726c;
+      --paper: #f6f5ee;
+      --card: #fffefa;
+      --green: #21483d;
+      --green-dark: #122b27;
+      --lime: #d3ef83;
+      --line: #dfe5d9;
+      --orange: #e48a58;
+      --shadow: 0 18px 48px rgb(22 46 39 / 8%);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      font-size: .94rem;
+      font-weight: 800;
+      letter-spacing: .01em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green);
+      color: var(--lime);
+      font-size: 1.15rem;
+    }
+
+    nav { display: flex; gap: 25px; }
+
+    nav a {
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    nav a:hover, nav a:focus-visible { color: var(--green); }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(42px, 8vw, 88px);
+      border-radius: 26px;
+      background:
+        radial-gradient(ellipse at 86% 16%, rgb(211 239 131 / 18%), transparent 29%),
+        repeating-radial-gradient(ellipse at 94% 116%, transparent 0 24px, rgb(211 239 131 / 11%) 25px 26px, transparent 27px 43px),
+        var(--green-dark);
+      color: #fffefa;
+    }
+
+    .hero-copy { position: relative; z-index: 1; max-width: 700px; }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--lime);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 680px;
+      margin-bottom: 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.6rem, 6vw, 5rem);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: .99;
+    }
+
+    .hero-lede {
+      max-width: 560px;
+      margin-bottom: 25px;
+      color: #d4dfd6;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 0 0 30px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stats li {
+      padding: 7px 12px;
+      border: 1px solid rgb(255 255 255 / 22%);
+      border-radius: 999px;
+      color: #eef4e9;
+      font-size: .82rem;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 11px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 17px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--lime);
+      color: var(--green-dark);
+      font-size: .9rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); background: #e1f7a8; }
+    .button.secondary { border-color: rgb(255 255 255 / 28%); background: transparent; color: white; }
+    .button.secondary:hover { background: rgb(255 255 255 / 9%); }
+
+    main { padding-bottom: 62px; }
+
+    .section { padding-top: 68px; scroll-margin-top: 22px; }
+    .section .eyebrow { color: #587d61; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 5px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 4vw, 2.65rem);
+      font-weight: 500;
+      letter-spacing: -.035em;
+      line-height: 1.1;
+    }
+
+    .section-heading p { max-width: 550px; margin-bottom: 0; color: var(--muted); }
+
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .book-card {
+      display: flex;
+      min-height: 235px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .book-type {
+      margin-bottom: 12px;
+      color: #587d61;
+      font-size: .73rem;
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .book-card h3 { margin-bottom: 8px; font-size: 1.2rem; }
+    .book-card p { margin-bottom: 20px; color: var(--muted); font-size: .93rem; }
+    .text-link { margin-top: auto; color: var(--green); font-size: .9rem; font-weight: 800; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .text-link:hover { color: #527d4c; }
+    .book-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: auto; padding-top: 4px; }
+    .book-links .text-link { margin-top: 0; }
+
+    .chapter-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .chapter {
+      display: grid;
+      grid-template-columns: 43px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    .chapter-number {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 50%;
+      background: #eaf0dc;
+      color: var(--green);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .chapter h3 { margin: 2px 0 5px; font-size: .97rem; line-height: 1.35; }
+    .chapter p { margin: 0 0 8px; color: var(--muted); font-size: .82rem; }
+    .chapter .text-link { display: inline-block; font-size: .82rem; }
+    .chapter .unavailable { color: #75817b; font-size: .78rem; font-weight: 650; }
+
+    .reference-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .reference {
+      min-height: 132px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #edf0e5;
+    }
+
+    .reference h3 { margin-bottom: 6px; font-size: 1rem; }
+    .reference p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .reference-note { margin: 14px 0 0; color: var(--muted); font-size: .88rem; }
+    .supervisor { margin-top: 15px; }
+
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 27px;
+      border-radius: 16px;
+      background: var(--green);
+      color: #fffefa;
+    }
+
+    .about h2 {
+      margin-bottom: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.75rem;
+      font-weight: 500;
+    }
+
+    .about p { margin-bottom: 0; color: #d5e0d6; font-size: .92rem; }
+    .about .credit { padding-left: 22px; border-left: 1px solid rgb(255 255 255 / 22%); }
+
+    footer {
+      padding: 22px 0 30px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      padding: 8px 12px;
+      transform: translateY(-150%);
+      border-radius: 5px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+    :focus-visible { outline: 3px solid #e48a58; outline-offset: 3px; }
+
+    @media (max-width: 700px) {
+      .topbar { min-height: 66px; }
+      nav { gap: 13px; }
+      nav a { font-size: .8rem; }
+      .hero { border-radius: 18px; }
+      .book-grid, .chapter-list, .reference-strip, .about { grid-template-columns: 1fr; }
+      .about .credit { padding: 18px 0 0; border-top: 1px solid rgb(255 255 255 / 22%); border-left: 0; }
+      .section { padding-top: 52px; }
+    }
+
+    @media (max-width: 420px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .brand { font-size: .83rem; }
+      nav { gap: 9px; }
+      nav a { font-size: .72rem; }
+      .hero { padding: 34px 23px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="QGIS Fieldbook home">
+        <span class="brand-mark" aria-hidden="true">⌖</span>
+        <span>QGIS FIELDBOOK</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#books">Books</a>
+        <a href="#chapters">Chapters</a>
+        <a href="#quick-reference">Quick reference</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A visual guide to making maps with QGIS</p>
+          <h1 id="page-title">Start with a point.<br>Go places.</h1>
+          <p class="hero-lede">A friendly, picture-led path from opening QGIS to building points, lines, polygons, and maps of India and Punjab.</p>
+          <ul class="stats" aria-label="What's inside">
+            <li>132 step pictures</li>
+            <li>27 maps</li>
+            <li>Shortcuts &amp; fixes</li>
+          </ul>
+          <div class="actions">
+            <a class="button" href="#books">Choose your guide <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#chapters">Explore the chapters</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="books" aria-labelledby="books-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Read or keep a copy</p>
+            <h2 id="books-title">Two ways to learn</h2>
+          </div>
+          <p>Read either book in your browser, or download a copy to read offline or print. EPUB editions are also available for e-readers.</p>
+        </div>
+        <div class="book-grid">
+          <article class="book-card">
+            <span class="book-type">Main book · DOCX</span>
+            <h3>QGIS Guide Book for Beginners</h3>
+            <p>The complete guide: from zero to points, lines, polygons, and maps of India and Punjab, with the whole workflow and an Amritsar borehole appendix.</p>
+            <div class="book-links">
+              <a class="text-link" data-content="previews/qgis-guide.html" href="./previews/qgis-guide.html" target="_blank" rel="noopener">Read in browser <span aria-hidden="true">↗</span></a>
+              <a class="text-link" data-content="downloads/QGIS_Guide_Book.docx" href="./downloads/QGIS_Guide_Book.docx" download>Download the full guide (DOCX) <span aria-hidden="true">↗</span></a>
+              <a class="text-link" data-content="downloads/QGIS_Guide_Book_Kindle.epub" href="./downloads/QGIS_Guide_Book_Kindle.epub" download>EPUB edition</a>
+            </div>
+          </article>
+          <article class="book-card">
+            <span class="book-type">Companion book · DOCX</span>
+            <h3>QGIS Handbook for Beginners</h3>
+            <p>A step-by-step companion covering all 10 chapters, the map gallery, shortcuts, common fixes, key terms, and a practice task.</p>
+            <div class="book-links">
+              <a class="text-link" data-content="previews/qgis-handbook.html" href="./previews/qgis-handbook.html" target="_blank" rel="noopener">Read in browser <span aria-hidden="true">↗</span></a>
+              <a class="text-link" data-content="downloads/QGIS_Handbook.docx" href="./downloads/QGIS_Handbook.docx" download>Download the handbook (DOCX) <span aria-hidden="true">↗</span></a>
+              <a class="text-link" data-content="downloads/QGIS_Handbook_Kindle.epub" href="./downloads/QGIS_Handbook_Kindle.epub" download>EPUB edition</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="chapters" aria-labelledby="chapters-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Follow the learning path</p>
+            <h2 id="chapters-title">The chapter trail</h2>
+          </div>
+          <p>Start at Chapter 1 and work forward. Open a presentation for a visual walkthrough, or use either book for the complete chapter.</p>
+        </div>
+        <div class="chapter-list">
+          <article class="chapter">
+            <span class="chapter-number">01</span>
+            <div>
+              <h3>How to Download QGIS</h3>
+              <p>Install QGIS and get ready to make your first map.</p>
+              <a class="text-link" data-content="qgis/1. How_to_Download_QGIS/1. How_to_Download_QGIS.pptx" href="./qgis/1.%20How_to_Download_QGIS/1.%20How_to_Download_QGIS.pptx">Open slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">02</span>
+            <div>
+              <h3>Adding Basemaps in QGIS (XYZ Tiles)</h3>
+              <p>Bring a basemap into your project using XYZ Tiles.</p>
+              <a class="text-link" data-content="qgis/2. Adding_Basemaps_in_QGIS/2. Adding_Basemaps_in_QGIS.pptx" href="./qgis/2.%20Adding_Basemaps_in_QGIS/2.%20Adding_Basemaps_in_QGIS.pptx">Open slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">03</span>
+            <div>
+              <h3>Adding a Basemap with QuickMapServices</h3>
+              <p>Install the plugin and load a basemap for your area.</p>
+              <a class="text-link" data-content="qgis/3. Add_Base_Map_from_QuickMapServices/3. Add_Base_Map_from_QuickMapServices.pptx" href="./qgis/3.%20Add_Base_Map_from_QuickMapServices/3.%20Add_Base_Map_from_QuickMapServices.pptx">Open slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">04</span>
+            <div>
+              <h3>Creating a New Layer (Shapefile)</h3>
+              <p>Create a vector layer to hold your map features.</p>
+              <a class="text-link" data-content="qgis/4. Add_Layers_in_QGIS/4. Add_Layers_in_QGIS.pptx" href="./qgis/4.%20Add_Layers_in_QGIS/4.%20Add_Layers_in_QGIS.pptx">Open slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">05</span>
+            <div>
+              <h3>Marking Points on the Map</h3>
+              <p>Add point features to your basemap.</p>
+              <a class="text-link" data-content="qgis/5. Marking_Vector_Points_on_Base_Map/5. Marking_Vector_Points_on_Base_Map.pptx" href="./qgis/5.%20Marking_Vector_Points_on_Base_Map/5.%20Marking_Vector_Points_on_Base_Map.pptx">Open slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">06</span>
+            <div>
+              <h3>Finding Latitude and Longitude</h3>
+              <p>Calculate and fill coordinate fields for your points.</p>
+              <a class="text-link" data-content="qgis/6. Finding_Latitude_and_Longitude/6. Finding_Latitude_and_Longitude.pptx" href="./qgis/6.%20Finding_Latitude_and_Longitude/6.%20Finding_Latitude_and_Longitude.pptx">Open slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">07</span>
+            <div>
+              <h3>Adding a CSV Layer and Styling the Points</h3>
+              <p>Covered in the ebooks; the related slide guide adds layers and marks points.</p>
+              <a class="text-link" data-content="qgis/7. Add Layers &amp; Mark points on the map/7. Add_Layers_and_Mark_Points_in_QGIS.pptx" href="./qgis/7.%20Add%20Layers%20%26%20Mark%20points%20on%20the%20map/7.%20Add_Layers_and_Mark_Points_in_QGIS.pptx">Related slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">08</span>
+            <div>
+              <h3>Joining Points into a Line</h3>
+              <p>Connect an ordered set of points to create a line.</p>
+              <a class="text-link" data-content="qgis/8. Points_to_Line_in_QGIS/8. Points_to_Line_in_QGIS.pptx" href="./qgis/8.%20Points_to_Line_in_QGIS/8.%20Points_to_Line_in_QGIS.pptx">Open slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">09</span>
+            <div>
+              <h3>Turning a Line into a Polygon</h3>
+              <p>Close a boundary and convert your line into an area.</p>
+              <a class="text-link" data-content="qgis/9. Line_to_Polygon_in_QGIS/9. Line_to_Polygon_in_QGIS.pptx" href="./qgis/9.%20Line_to_Polygon_in_QGIS/9. Line_to_Polygon_in_QGIS.pptx">Open slide guide ↗</a>
+            </div>
+          </article>
+          <article class="chapter">
+            <span class="chapter-number">10</span>
+            <div>
+              <h3>Map Gallery</h3>
+              <p>Explore maps of India and all 22 Punjab districts in the full guide.</p>
+              <a class="text-link" data-content="downloads/QGIS_Guide_Book_Kindle.epub" href="./downloads/QGIS_Guide_Book_Kindle.epub" download>Get the full guide ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="quick-reference" aria-labelledby="reference-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">When you need a quick answer</p>
+            <h2 id="reference-title">The useful extras</h2>
+          </div>
+          <p>Keep these companion sections close while you work through the book.</p>
+        </div>
+        <div class="reference-strip">
+          <article class="reference">
+            <h3>Handy shortcuts</h3>
+            <p>Speed up common QGIS actions without losing your place in the workflow.</p>
+          </article>
+          <article class="reference">
+            <h3>Fixing common problems</h3>
+            <p>Find practical fixes and get back to the step where you left off.</p>
+          </article>
+          <article class="reference">
+            <h3>Words you should know</h3>
+            <p>Look up the mapping and QGIS terms used throughout the guide.</p>
+          </article>
+        </div>
+        <p class="reference-note">The handbook includes these reference sections and a practice task. The full guide includes the map gallery, whole workflow, and Amritsar borehole appendix.</p>
+      </section>
+
+      <section class="section" id="about" aria-labelledby="about-title">
+        <div class="about">
+          <div>
+            <p class="eyebrow">About this project</p>
+            <h2 id="about-title">Made for learning by doing.</h2>
+            <p>Use the pictures, follow one step at a time, and return to the handbook whenever you need a refresher.</p>
+          </div>
+          <div class="credit">
+            <p><strong>Created by Vibhu Kumar</strong><br>B.Tech, Civil Engineering</p>
+            <p class="supervisor"><strong>Under the supervision of Dr. Rajiv Chauhan</strong><br>Associate Professor, Department of Civil Engineering<br>IK Gujral Punjab Technical University, Main Campus, Kapurthala</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      QGIS Fieldbook · A beginner's visual resource for learning QGIS.
+    </footer>
+  </div>
+
+  <script>
+    // Change this once to move all book and chapter links to another content host.
+    const CONTENT_ROOT = "./";
+    const contentBase = new URL(CONTENT_ROOT, window.location.href);
+    if (!contentBase.pathname.endsWith("/")) contentBase.pathname += "/";
+
+    document.querySelectorAll("[data-content]").forEach((link) => {
+      link.href = new URL(link.dataset.content, contentBase).href;
+    });
+  </script>
+</body>
+</html>
